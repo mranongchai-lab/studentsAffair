@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ระบบงานกิจการนักเรียน — โรงเรียนเทพอุดมวิทยา</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -144,7 +144,7 @@
             </div>
           </div>
 
-          <div class="table-wrap mt-2">
+          <div class="table-wrap mobile-cards mt-2">
             <table>
               <thead>
                 <tr>
@@ -159,7 +159,7 @@
             </table>
           </div>
 
-          <div class="flex-row justify-between mt-2">
+          <div class="sticky-save-bar">
             <span id="att-summary-bar" class="muted"></span>
             <button id="btn-att-save" type="button" class="btn btn-primary">💾 บันทึกการเช็คชื่อ</button>
           </div>
@@ -246,7 +246,7 @@
             <button id="btn-beh-clear-filters" type="button" class="btn btn-secondary btn-sm">ล้างตัวกรอง</button>
           </div>
 
-          <div class="table-wrap table-scroll">
+          <div class="table-wrap table-scroll mobile-cards">
             <table>
               <thead>
                 <tr>
@@ -305,7 +305,8 @@
             </div>
           </div>
 
-          <div class="table-wrap table-scroll mt-2">
+          <div class="table-scroll-hint mt-2">← เลื่อนตารางซ้าย-ขวาเพื่อดูสถิติครบทุกช่อง →</div>
+          <div class="table-wrap table-scroll numeric-table mt-1">
             <table>
               <thead>
                 <tr>
@@ -373,7 +374,8 @@
           </div>
 
           <h3 class="mt-2">สรุปแยกตามห้องเรียน (ทั้งหมด)</h3>
-          <div class="table-wrap mt-1">
+          <div class="table-scroll-hint">← เลื่อนตารางซ้าย-ขวาเพื่อดูยอดครบทุกช่อง →</div>
+          <div class="table-wrap numeric-table mt-1">
             <table>
               <thead>
                 <tr>
@@ -393,7 +395,7 @@
           </div>
 
           <h3 class="mt-2">รายชื่อนักเรียนที่ไม่เข้าร่วม / ลา ในวันนี้</h3>
-          <div class="table-wrap table-scroll mt-1">
+          <div class="table-wrap table-scroll mobile-cards mt-1">
             <table>
               <thead>
                 <tr>
@@ -473,7 +475,7 @@
             </div>
           </div>
 
-          <div class="table-wrap table-scroll mt-1">
+          <div class="table-wrap table-scroll mobile-cards mt-1">
             <table>
               <thead>
                 <tr>
@@ -525,7 +527,7 @@
               <input id="stu-search" class="input" type="search" placeholder="พิมพ์เลขประจำตัว หรือ ชื่อ..." />
             </div>
           </div>
-          <div class="table-wrap table-scroll">
+          <div class="table-wrap table-scroll mobile-cards">
             <table>
               <thead>
                 <tr>
@@ -582,7 +584,7 @@
             <h2>จัดการบัญชีครูและผู้ดูแลระบบ</h2>
             <button id="btn-open-add-user" type="button" class="btn btn-primary btn-sm">+ เพิ่มบัญชีครู / Admin</button>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap mobile-cards">
             <table>
               <thead>
                 <tr>
@@ -722,7 +724,7 @@
           <input id="inspect-note" class="input" type="text" placeholder="เช่น ตัดผมเรียบร้อยแล้ว หรือ นัดตรวจซ่อม" />
         </div>
 
-        <div class="flex-row mt-2" style="gap: 0.5rem;">
+        <div class="action-stack mt-2">
           <button id="btn-inspect-all-permit" type="button" class="btn btn-primary" style="flex:1;">✅ ผ่านครบ 6 จุด &amp; อนุญาตเข้าสอบ</button>
           <button id="btn-inspect-save-pending" type="button" class="btn btn-secondary">บันทึก (รอตรวจ)</button>
           <button id="btn-inspect-deny" type="button" class="btn btn-danger">ไม่อนุญาต</button>
