@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บัตรอนุญาตเข้าห้องสอบ (QR Code) — โรงเรียนเทพอุดมวิทยา</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🪪</div>
+        <div>
+          <p class="brand-title">บัตรอนุญาตเข้าห้องสอบ (QR Code)</p>
+          <p class="brand-sub">โรงเรียนเทพอุดมวิทยา (สพม.สุรินทร์)</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a href="./report.html" class="btn btn-outline-light btn-sm">ดูสถิติผู้ปกครอง</a>
+        <a href="./index.html" class="btn btn-outline-light btn-sm">ระบบครู / Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <!-- QUICK LOOKUP BAR (when opened without ?id=...) -->
+    <section id="lookup-bar" class="card no-print">
+      <form id="card-lookup-form" class="form-grid">
+        <div class="field">
+          <label for="card-code-input">ค้นหาบัตรเข้าห้องสอบด้วยเลขประจำตัวนักเรียน</label>
+          <input id="card-code-input" class="input" type="text" inputmode="numeric" placeholder="เช่น 2940" required />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">🔍 เปิดบัตรเข้าสอบ</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="card-error" class="card hidden" style="border-color: #fecaca; background: #fef2f2; color: #991b1b;"></div>
+
+    <!-- EXAM CARD DISPLAY -->
+    <section id="card-container" class="hidden">
+      <div class="card">
+        <div id="card-status-banner" class="exam-status-banner pending">
+          <div>
+            <div id="card-exam-title" style="font-size: 0.88rem; opacity: 0.92;"></div>
+            <h1 id="card-status-text" style="margin: 0.15rem 0 0; font-size: 1.55rem; color: #fff;"></h1>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.82rem; opacity: 0.9;">เข้าร่วมกิจกรรม</div>
+            <div id="card-part-pct" style="font-family: Prompt, sans-serif; font-size: 1.8rem; font-weight: 700;">-</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2 mt-2" style="align-items: center;">
+          <div>
+            <h2 id="card-student-name" style="font-size: 1.35rem; margin-bottom: 0.2rem;"></h2>
+            <p id="card-student-meta" class="muted" style="margin: 0 0 0.75rem;"></p>
+
+            <div id="card-override-info" class="hidden" style="background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 0.7rem 0.85rem; margin-bottom: 0.75rem; color: #92400e; font-size: 0.88rem;"></div>
+
+            <div style="font-weight: 600; margin-bottom: 0.4rem;">ผลตรวจระเบียบ 6 จุด</div>
+            <div id="card-checks-display"></div>
+
+            <div id="card-approver-info" class="muted mt-2" style="font-size: 0.86rem;"></div>
+          </div>
+
+          <div class="text-center" style="border: 1px solid var(--border); border-radius: 12px; padding: 1rem; background: #f8fafc;">
+            <img id="card-qr-img" src="" alt="QR Code บัตรเข้าห้องสอบ" style="width: 170px; height: 170px; image-rendering: pixelated;" />
+            <div class="flex-row mt-1 no-print" style="justify-content: center;">
+              <button id="btn-download-qr" type="button" class="btn btn-secondary btn-sm">⬇️ ดาวน์โหลด QR</button>
+              <button id="btn-copy-link" type="button" class="btn btn-secondary btn-sm">🔗 คัดลอกลิงก์</button>
+              <button id="btn-print-card" type="button" class="btn btn-secondary btn-sm">🖨️ พิมพ์บัตร</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEACHER / ADMIN LIVE INSPECTION CONTROLS (visible ONLY when logged in!) -->
+      <div id="staff-inspect-box" class="card no-print hidden">
+        <div class="card-header">
+          <div>
+            <h3 style="margin-bottom: 0.1rem;">เครื่องมือครูผู้ตรวจระเบียบ (เข้าสู่ระบบแล้ว)</h3>
+            <p id="staff-user-label" class="muted" style="margin: 0;"></p>
+          </div>
+        </div>
+
+        <div class="check-toggle-grid" id="card-staff-checks"></div>
+
+        <div class="field mt-2">
+          <label for="card-staff-note">หมายเหตุเพิ่มเติม</label>
+          <input id="card-staff-note" class="input" type="text" placeholder="ระบุหมายเหตุ (ถ้ามี)" />
+        </div>
+
+        <div class="flex-row mt-2">
+          <button id="btn-card-permit" type="button" class="btn btn-primary" style="flex: 1;">✅ ผ่านครบ 6 จุด &amp; อนุญาตเข้าสอบ</button>
+          <button id="btn-card-pending" type="button" class="btn btn-secondary">บันทึก (รอตรวจ)</button>
+          <button id="btn-card-deny" type="button" class="btn btn-danger">ไม่อนุญาต</button>
+        </div>
+
+        <!-- ADMIN SPECIAL OVERRIDE INLINE -->
+        <div id="card-admin-override" class="hidden mt-2" style="padding-top: 0.9rem; border-top: 1px dashed var(--border);">
+          <h4 style="color: #92400e; margin-bottom: 0.4rem;">🔓 อนุมัติสิทธิ์สอบกรณีพิเศษ (เฉพาะ Admin — เด็กที่ทำกิจกรรมชดเชยแล้ว)</h4>
+          <div class="form-grid">
+            <div class="field" style="grid-column: span 2;">
+              <label for="card-override-reason">เหตุผลการอนุมัติกรณีพิเศษ</label>
+              <input id="card-override-reason" class="input" type="text" placeholder="เช่น ผ่านการทำกิจกรรมจิตอาสาชดเชยครบแล้ว" />
+            </div>
+            <div class="flex-row">
+              <button id="btn-card-override-approve" type="button" class="btn btn-primary btn-sm">อนุมัติกรณีพิเศษ</button>
+              <button id="btn-card-override-revoke" type="button" class="btn btn-danger btn-sm hidden">ยกเลิกอนุมัติพิเศษ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUEST FOOTER PROMPT (when not logged in) -->
+      <div id="guest-login-box" class="card no-print text-center hidden" style="background: #f8fafc;">
+        <p class="muted" style="margin: 0 0 0.6rem;">สำหรับคุณครูผู้ตรวจระเบียบและผู้ดูแลระบบ ต้องการติ๊กตรวจ 6 จุดหรืออนุมัติเข้าสอบ?</p>
+        <a href="./index.html" class="btn btn-secondary btn-sm">🔐 เข้าสู่ระบบครู / Admin</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- POPUP: ไม่มีสิทธิ์สอบ (<60%) -->
+  <div id="modal-ineligible" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="ineligible-title">
+    <div class="modal ineligible-modal">
+      <div class="ineligible-icon" aria-hidden="true">⛔</div>
+      <h2 id="ineligible-title" style="color: var(--danger); margin-bottom: 0.25rem;">ไม่มีสิทธิ์สอบ</h2>
+      <p id="ineligible-student-text" style="font-weight: 600; margin: 0;"></p>
+      <div id="ineligible-detail-box" class="ineligible-box"></div>
+      <button id="btn-close-ineligible" type="button" class="btn btn-danger" style="width: 100%;">รับทราบ</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="./config.js"></script>
+  <script type="module" src="./assets/exam-card.js"></script>
+</body>
+</html>

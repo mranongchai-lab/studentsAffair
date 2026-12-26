@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบงานกิจการนักเรียน — โรงเรียนเทพอุดมวิทยา</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-shell">
+    <div class="login-card">
+      <div class="flex-row mb-1">
+        <div class="brand-icon" style="background: var(--primary-light); color: var(--primary-dark);">🏫</div>
+        <div>
+          <h1 style="font-size: 1.25rem; margin-bottom: 0.1rem;">ระบบงานกิจการนักเรียน</h1>
+          <p class="muted" style="margin: 0;">โรงเรียนเทพอุดมวิทยา • ปีการศึกษา 2569</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="mt-2">
+        <div class="field mb-1">
+          <label for="login-username">ชื่อผู้ใช้ (Username)</label>
+          <input id="login-username" class="input" type="text" autocomplete="username" placeholder="เช่น admin หรือ teacher" required />
+        </div>
+        <div class="field mb-1">
+          <label for="login-password">รหัสผ่าน (Password)</label>
+          <input id="login-password" class="input" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required />
+        </div>
+        <p id="login-error" class="hidden" style="color: var(--danger); font-size: 0.88rem; margin: 0.5rem 0;"></p>
+        <button id="login-submit" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+          เข้าสู่ระบบครู / เจ้าหน้าที่
+        </button>
+      </form>
+
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 1.25rem 0;" />
+      <div class="text-center">
+        <p class="muted" style="margin: 0 0 0.5rem;">สำหรับนักเรียนและผู้ปกครอง</p>
+        <a href="./report.html" class="btn btn-secondary" style="width: 100%;">
+          🔍 ตรวจสอบสถิติและพฤติกรรมนักเรียน
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN STAFF APP SHELL -->
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🏫</div>
+          <div>
+            <p class="brand-title">ระบบงานกิจการนักเรียน</p>
+            <p class="brand-sub">โรงเรียนเทพอุดมวิทยา • ปีการศึกษา 2569</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="user-badge" class="user-chip"></span>
+          <a href="./report.html" class="btn btn-outline-light btn-sm" target="_blank" rel="noopener">หน้าผู้ปกครอง</a>
+          <button id="btn-change-pw" type="button" class="btn btn-outline-light btn-sm">เปลี่ยนรหัสผ่าน</button>
+          <button id="btn-logout" type="button" class="btn btn-outline-light btn-sm">ออกจากระบบ</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="เมนูหลัก">
+      <div class="nav-tabs-inner">
+        <button class="nav-btn active" data-tab="dashboard" type="button">📊 หน้าหลัก</button>
+        <button class="nav-btn" data-tab="attendance" type="button">✅ เช็คชื่อกิจกรรม</button>
+        <button class="nav-btn" data-tab="behavior" type="button">📝 บันทึกพฤติกรรม</button>
+        <button class="nav-btn" data-tab="stats" type="button">📈 สถิติรายห้อง</button>
+        <button class="nav-btn" data-tab="daily" type="button">📅 รายงานวันนี้</button>
+        <button class="nav-btn" data-tab="exam" type="button">🪪 ตรวจสิทธิ์เข้าสอบ</button>
+        <button class="nav-btn admin-only hidden" data-tab="students" type="button">🎓 จัดการนักเรียน</button>
+        <button class="nav-btn admin-only hidden" data-tab="users" type="button">👩‍🏫 จัดการครู</button>
+      </div>
+    </nav>
+
+    <main class="container">
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="grid grid-4" id="dash-kpis">
+          <div class="kpi-card kpi-green">
+            <div class="kpi-label">นักเรียนกำลังศึกษา</div>
+            <div class="kpi-value" id="kpi-students">-</div>
+            <div class="kpi-sub">รวมทุกห้องเรียน</div>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-label">เช็คชื่อวันนี้</div>
+            <div class="kpi-value" id="kpi-today">-</div>
+            <div class="kpi-sub" id="kpi-today-sub">-</div>
+          </div>
+          <div class="kpi-card kpi-amber">
+            <div class="kpi-label">บันทึกเช็คชื่อสะสม</div>
+            <div class="kpi-value" id="kpi-att-total">-</div>
+            <div class="kpi-sub">ฐานข้อมูล Supabase (SQL)</div>
+          </div>
+          <div class="kpi-card kpi-red">
+            <div class="kpi-label">บันทึกพฤติกรรมสะสม</div>
+            <div class="kpi-value" id="kpi-beh-total">-</div>
+            <div class="kpi-sub" id="kpi-beh-sub">-</div>
+          </div>
+        </div>
+
+        <div class="card mt-2">
+          <div class="card-header">
+            <h2>จำนวนนักเรียนแยกตามห้องเรียน</h2>
+            <button id="btn-refresh-dash" type="button" class="btn btn-secondary btn-sm">รีเฟรชข้อมูล</button>
+          </div>
+          <div id="dash-classes" class="grid grid-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ATTENDANCE -->
+      <section id="tab-attendance" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>เช็คชื่อเข้าร่วมกิจกรรม</h2>
+            <span id="att-existing-badge" class="badge badge-gray hidden"></span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="att-date">วันที่</label>
+              <input id="att-date" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label for="att-class">ห้องเรียน</label>
+              <select id="att-class" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="att-activity">กิจกรรม</label>
+              <select id="att-activity" class="select">
+                <option value="กิจกรรมหน้าเสาธง">กิจกรรมหน้าเสาธง</option>
+                <option value="กิจกรรมลงพื้นที่รับผิดชอบ">กิจกรรมลงพื้นที่รับผิดชอบ</option>
+                <option value="กิจกรรมพิเศษ">กิจกรรมพิเศษ</option>
+              </select>
+            </div>
+            <div class="flex-row">
+              <button id="btn-att-load" type="button" class="btn btn-secondary">โหลดรายชื่อ</button>
+              <button id="btn-att-all-present" type="button" class="btn btn-secondary">ติ๊กเข้าร่วมทั้งหมด</button>
+            </div>
+          </div>
+
+          <div class="table-wrap mt-2">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 90px;">เลขประจำตัว</th>
+                  <th>ชื่อ-สกุล</th>
+                  <th>สถานะการเข้าร่วม</th>
+                </tr>
+              </thead>
+              <tbody id="att-tbody">
+                <tr><td colspan="3" class="empty-state">เลือกห้องเรียนและกดโหลดรายชื่อ</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex-row justify-between mt-2">
+            <span id="att-summary-bar" class="muted"></span>
+            <button id="btn-att-save" type="button" class="btn btn-primary">💾 บันทึกการเช็คชื่อ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BEHAVIOR -->
+      <section id="tab-behavior" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>บันทึกพฤติกรรมนักเรียน</h2>
+          </div>
+          <form id="beh-form" class="form-grid">
+            <div class="field">
+              <label for="beh-date">วันที่</label>
+              <input id="beh-date" class="input" type="date" required />
+            </div>
+            <div class="field">
+              <label for="beh-class">ห้องเรียน</label>
+              <select id="beh-class" class="select" required></select>
+            </div>
+            <div class="field">
+              <label for="beh-student">นักเรียน</label>
+              <select id="beh-student" class="select" required></select>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="beh-rule">รายการพฤติกรรม</label>
+              <select id="beh-rule" class="select" required></select>
+            </div>
+            <div class="field">
+              <label for="beh-points">คะแนน (ติดลบ = หัก, บวก = เพิ่ม)</label>
+              <input id="beh-points" class="input" type="number" min="-100" max="100" required />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label for="beh-note">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+              <input id="beh-note" class="input" type="text" placeholder="เช่น คาบเรียน, สถานที่, รายละเอียดเพิ่มเติม" />
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">💾 บันทึกพฤติกรรม</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 style="margin-bottom:0.15rem;">ประวัติพฤติกรรมและไม่เข้าร่วมกิจกรรมล่าสุด</h3>
+              <p class="muted" style="margin:0; font-size:0.84rem;">ค่าเริ่มต้นแสดงพฤติกรรมเพื่อไม่ให้ถูกกลบ • เมื่อพิมพ์ค้นหานักเรียนจะสลับเป็นรวมทั้งหมดอัตโนมัติ</p>
+            </div>
+            <div class="flex-row">
+              <div class="subtabs" role="tablist" aria-label="สลับประเภทประวัติ">
+                <button type="button" class="subtab-btn active" data-beh-tab="behavior" id="beh-tab-behavior">📝 พฤติกรรม (<span id="beh-cnt-behavior">0</span>)</button>
+                <button type="button" class="subtab-btn" data-beh-tab="absence" id="beh-tab-absence">🚫 ไม่เข้าร่วม (<span id="beh-cnt-absence">0</span>)</button>
+                <button type="button" class="subtab-btn" data-beh-tab="all" id="beh-tab-all">📋 รวมทั้งหมด (<span id="beh-cnt-all">0</span>)</button>
+              </div>
+              <button id="btn-beh-refresh" type="button" class="btn btn-secondary btn-sm">รีเฟรช</button>
+            </div>
+          </div>
+
+          <div class="form-grid mb-1">
+            <div class="field">
+              <label for="beh-filter-class">กรองห้องเรียน</label>
+              <select id="beh-filter-class" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="beh-filter-search">ค้นหานักเรียน (รหัสหรือชื่อ)</label>
+              <input id="beh-filter-search" class="input" type="search" placeholder="เช่น 2940 หรือพิมพ์ชื่อ..." />
+            </div>
+            <div class="field">
+              <label for="beh-filter-start">ตั้งแต่วันที่</label>
+              <input id="beh-filter-start" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label for="beh-filter-end">ถึงวันที่</label>
+              <input id="beh-filter-end" class="input" type="date" />
+            </div>
+          </div>
+
+          <div class="flex-row justify-between mb-1">
+            <label style="display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer; font-size:0.88rem; color:var(--text-muted);">
+              <input id="beh-filter-resolved" type="checkbox" style="width:16px; height:16px;" />
+              <span>แสดงรายการที่แก้ไข/ชดเชยแล้วด้วย</span>
+            </label>
+            <button id="btn-beh-clear-filters" type="button" class="btn btn-secondary btn-sm">ล้างตัวกรอง</button>
+          </div>
+
+          <div class="table-wrap table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>ประเภท</th>
+                  <th>ห้อง</th>
+                  <th>เลขประจำตัว</th>
+                  <th>ชื่อ-สกุล</th>
+                  <th>รายละเอียด</th>
+                  <th class="text-right">คะแนน / สถานะ</th>
+                  <th class="admin-only hidden text-center">จัดการ (Admin)</th>
+                </tr>
+              </thead>
+              <tbody id="beh-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="flex-row justify-between mt-2">
+            <span id="beh-pagination-info" class="muted">แสดง 0 จากทั้งหมด 0 รายการ</span>
+            <button id="btn-beh-load-more" type="button" class="btn btn-secondary btn-sm hidden">โหลดเพิ่มอีก 50 รายการ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: STATS -->
+      <section id="tab-stats" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>สถิติการเข้ากิจกรรมและพฤติกรรม</h2>
+            <button id="btn-export-stats" type="button" class="btn btn-secondary btn-sm">📥 ส่งออก Excel (.xlsx)</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="stats-class">ห้องเรียน</label>
+              <select id="stats-class" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="stats-activity">กิจกรรม</label>
+              <select id="stats-activity" class="select">
+                <option value="">ทุกกิจกรรม</option>
+                <option value="กิจกรรมหน้าเสาธง">กิจกรรมหน้าเสาธง</option>
+                <option value="กิจกรรมลงพื้นที่รับผิดชอบ">กิจกรรมลงพื้นที่รับผิดชอบ</option>
+                <option value="กิจกรรมพิเศษ">กิจกรรมพิเศษ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="stats-start">ตั้งแต่วันที่</label>
+              <input id="stats-start" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label for="stats-end">ถึงวันที่</label>
+              <input id="stats-end" class="input" type="date" />
+            </div>
+            <div>
+              <button id="btn-stats-load" type="button" class="btn btn-primary" style="width: 100%;">ดูสถิติ</button>
+            </div>
+          </div>
+
+          <div class="table-wrap table-scroll mt-2">
+            <table>
+              <thead>
+                <tr>
+                  <th>ห้อง</th>
+                  <th>เลขประจำตัว</th>
+                  <th>ชื่อ-สกุล</th>
+                  <th class="text-right">รวม</th>
+                  <th class="text-right">เข้าร่วม</th>
+                  <th class="text-right">ไม่เข้าร่วม</th>
+                  <th class="text-right">ลาป่วย</th>
+                  <th class="text-right">ลากิจ</th>
+                  <th class="text-right">% ขาด</th>
+                  <th class="text-right">คะแนนพฤติกรรม</th>
+                </tr>
+              </thead>
+              <tbody id="stats-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: DAILY REPORT -->
+      <section id="tab-daily" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>รายงานประจำวัน</h2>
+            <button id="btn-export-daily" type="button" class="btn btn-secondary btn-sm">📥 ส่งออก Excel (.xlsx)</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="daily-date">เลือกวันที่</label>
+              <input id="daily-date" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label for="daily-activity">กิจกรรม</label>
+              <select id="daily-activity" class="select">
+                <option value="">ทุกกิจกรรม</option>
+                <option value="กิจกรรมหน้าเสาธง">กิจกรรมหน้าเสาธง</option>
+                <option value="กิจกรรมลงพื้นที่รับผิดชอบ">กิจกรรมลงพื้นที่รับผิดชอบ</option>
+                <option value="กิจกรรมพิเศษ">กิจกรรมพิเศษ</option>
+              </select>
+            </div>
+            <div>
+              <button id="btn-daily-load" type="button" class="btn btn-primary" style="width: 100%;">ดูรายงาน</button>
+            </div>
+          </div>
+
+          <div class="grid grid-4 mt-2" id="daily-summary-cards"></div>
+
+          <div class="grid grid-2 mt-2">
+            <div class="kpi-card kpi-green" style="box-shadow:none; background:#f0fdf4;">
+              <div class="flex-row justify-between mb-1">
+                <strong style="color:#166534;">✅ ห้องที่ดำเนินการแล้ว</strong>
+                <span id="daily-completed-count" class="badge badge-green">0 ห้อง</span>
+              </div>
+              <div id="daily-completed-pills" class="flex-row"></div>
+            </div>
+            <div class="kpi-card kpi-red" style="box-shadow:none; background:#fef2f2;">
+              <div class="flex-row justify-between mb-1">
+                <strong style="color:#991b1b;">⏳ ห้องที่ยังไม่ได้ดำเนินการ</strong>
+                <span id="daily-pending-count" class="badge badge-red">0 ห้อง</span>
+              </div>
+              <div id="daily-pending-pills" class="flex-row"></div>
+            </div>
+          </div>
+
+          <h3 class="mt-2">สรุปแยกตามห้องเรียน (ทั้งหมด)</h3>
+          <div class="table-wrap mt-1">
+            <table>
+              <thead>
+                <tr>
+                  <th>ห้อง</th>
+                  <th>สถานะดำเนินการ</th>
+                  <th class="text-right">นักเรียน</th>
+                  <th>กิจกรรม</th>
+                  <th class="text-right">เช็คแล้ว</th>
+                  <th class="text-right">เข้าร่วม</th>
+                  <th class="text-right">ไม่เข้าร่วม</th>
+                  <th class="text-right">ลาป่วย</th>
+                  <th class="text-right">ลากิจ</th>
+                </tr>
+              </thead>
+              <tbody id="daily-class-tbody"></tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-2">รายชื่อนักเรียนที่ไม่เข้าร่วม / ลา ในวันนี้</h3>
+          <div class="table-wrap table-scroll mt-1">
+            <table>
+              <thead>
+                <tr>
+                  <th>ห้อง</th>
+                  <th>เลขประจำตัว</th>
+                  <th>ชื่อ-สกุล</th>
+                  <th>กิจกรรม</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="daily-absent-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5.5: EXAM PERMISSIONS & QR CARDS -->
+      <section id="tab-exam" class="tab-panel hidden">
+        <div class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 id="exam-header-title">ระบบตรวจระเบียบและสิทธิ์เข้าห้องสอบ (QR Code)</h2>
+              <p id="exam-rule-summary" class="muted" style="margin:0;">เกณฑ์เข้าร่วมกิจกรรมขั้นต่ำ ≥ 60% (ไม่เข้าร่วมไม่เกิน 40%) + ผ่านระเบียบ 6 จุด</p>
+            </div>
+            <div class="flex-row">
+              <div class="subtabs">
+                <button id="subtab-exam-list" type="button" class="subtab-btn active">📋 รายชื่อตรวจระเบียบ</button>
+                <button id="subtab-exam-print" type="button" class="subtab-btn">🖨️ พิมพ์บัตร QR (A4)</button>
+              </div>
+              <button id="btn-export-exam" type="button" class="btn btn-secondary btn-sm">📥 Excel</button>
+              <button id="btn-exam-settings" type="button" class="btn btn-secondary btn-sm admin-only hidden">⚙️ ตั้งค่าวาระสอบ</button>
+              <button id="btn-exam-reset" type="button" class="btn btn-danger btn-sm admin-only hidden">🔄 รีเซ็ตผลตรวจ</button>
+            </div>
+          </div>
+
+          <div class="grid grid-4" id="exam-kpis">
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-label">นักเรียนทั้งหมด</div>
+              <div class="kpi-value" id="exam-kpi-total">-</div>
+            </div>
+            <div class="kpi-card kpi-green">
+              <div class="kpi-label">อนุญาตเข้าห้องสอบ</div>
+              <div class="kpi-value" id="exam-kpi-permitted">-</div>
+            </div>
+            <div class="kpi-card kpi-amber">
+              <div class="kpi-label">รอตรวจระเบียบ 6 จุด</div>
+              <div class="kpi-value" id="exam-kpi-pending">-</div>
+            </div>
+            <div class="kpi-card kpi-red">
+              <div class="kpi-label">ไม่มีสิทธิ์สอบ / ไม่อนุญาต</div>
+              <div class="kpi-value" id="exam-kpi-blocked">-</div>
+              <div class="kpi-sub" id="exam-kpi-override-sub"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBVIEW A: EXAM LIST -->
+        <div id="exam-view-list" class="card no-print">
+          <div class="form-grid mb-1">
+            <div class="field">
+              <label for="exam-filter-class">ห้องเรียน</label>
+              <select id="exam-filter-class" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="exam-filter-status">สถานะเข้าสอบ</label>
+              <select id="exam-filter-status" class="select">
+                <option value="">ทุกสถานะ</option>
+                <option value="permitted">อนุญาตเข้าสอบ</option>
+                <option value="pending">รอตรวจระเบียบ</option>
+                <option value="ineligible">ไม่มีสิทธิ์สอบ (&lt; 60%)</option>
+                <option value="denied">ไม่อนุญาตเข้าสอบ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="exam-search">ค้นหา (รหัสหรือชื่อ)</label>
+              <input id="exam-search" class="input" type="search" placeholder="พิมพ์เลขประจำตัว หรือ ชื่อ..." />
+            </div>
+          </div>
+
+          <div class="table-wrap table-scroll mt-1">
+            <table>
+              <thead>
+                <tr>
+                  <th>ห้อง</th>
+                  <th>เลขประจำตัว</th>
+                  <th>ชื่อ-สกุล</th>
+                  <th class="text-right">% เข้าร่วม</th>
+                  <th>ผลตรวจ 6 จุด</th>
+                  <th>สถานะเข้าสอบ</th>
+                  <th class="text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="exam-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUBVIEW B: PRINT A4 QR CARDS -->
+        <div id="exam-view-print" class="card hidden">
+          <div class="card-header no-print">
+            <h3>พิมพ์บัตรอนุญาตเข้าห้องสอบ (QR Code ขนาด A4)</h3>
+            <div class="flex-row">
+              <select id="exam-print-class" class="select" aria-label="เลือกห้องเรียนที่ต้องการพิมพ์" style="width: auto;"></select>
+              <button id="btn-print-qr-a4" type="button" class="btn btn-primary btn-sm">🖨️ สั่งพิมพ์ (Print A4)</button>
+            </div>
+          </div>
+          <div id="exam-a4-grid" class="a4-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ADMIN - STUDENTS & 4-DIGIT PINS -->
+      <section id="tab-students" class="tab-panel hidden admin-only">
+        <div class="card">
+          <div class="card-header">
+            <h2>จัดการทะเบียนนักเรียน &amp; รหัสยืนยันผู้ปกครอง (4 หลัก)</h2>
+            <div class="flex-row">
+              <button id="btn-export-pins" type="button" class="btn btn-secondary btn-sm">📥 ส่งออก Excel รหัส 4 หลัก</button>
+              <button id="btn-open-add-student" type="button" class="btn btn-primary btn-sm">+ เพิ่มนักเรียนใหม่</button>
+            </div>
+          </div>
+          <div class="form-grid mb-1">
+            <div class="field">
+              <label for="stu-filter-class">กรองห้องเรียน</label>
+              <select id="stu-filter-class" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="stu-search">ค้นหา (รหัสหรือชื่อ)</label>
+              <input id="stu-search" class="input" type="search" placeholder="พิมพ์เลขประจำตัว หรือ ชื่อ..." />
+            </div>
+          </div>
+          <div class="table-wrap table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>ห้อง</th>
+                  <th>เลขประจำตัว</th>
+                  <th>ชื่อ-สกุล</th>
+                  <th>รหัสยืนยัน 4 หลัก</th>
+                  <th>สถานะ</th>
+                  <th class="text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="stu-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: ADMIN - TEACHERS / USERS -->
+      <section id="tab-users" class="tab-panel hidden admin-only">
+        <div class="card">
+          <div class="card-header">
+            <h2>จัดการบัญชีครูและผู้ดูแลระบบ</h2>
+            <button id="btn-open-add-user" type="button" class="btn btn-primary btn-sm">+ เพิ่มบัญชีครู / Admin</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ชื่อผู้ใช้</th>
+                  <th>ชื่อ-สกุล</th>
+                  <th>สิทธิ์</th>
+                  <th>สถานะ</th>
+                  <th class="text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="user-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      ระบบงานกิจการนักเรียน โรงเรียนเทพอุดมวิทยา (สพม.สุรินทร์) • ขับเคลื่อนด้วย Supabase PostgreSQL
+    </footer>
+  </div>
+
+  <!-- MODAL: ADD / EDIT STUDENT -->
+  <div id="modal-student" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-student-title">
+    <div class="modal">
+      <div class="card-header">
+        <h3 id="modal-student-title">เพิ่มนักเรียนใหม่</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="modal-student">ปิด</button>
+      </div>
+      <form id="student-form">
+        <input id="stu-mode" type="hidden" value="create" />
+        <div class="field mb-1">
+          <label for="stu-code">เลขประจำตัวนักเรียน</label>
+          <input id="stu-code" class="input" type="text" required />
+        </div>
+        <div class="field mb-1">
+          <label for="stu-name">ชื่อ-สกุล (พร้อมคำนำหน้า)</label>
+          <input id="stu-name" class="input" type="text" placeholder="เช่น เด็กชายสมชาย ใจดี" required />
+        </div>
+        <div class="field mb-1">
+          <label for="stu-class">ห้องเรียน</label>
+          <input id="stu-class" class="input" type="text" list="class-datalist" placeholder="เช่น ม.1/1" required />
+          <datalist id="class-datalist"></datalist>
+        </div>
+        <div class="field mb-1">
+          <label for="stu-pin">รหัสยืนยันผู้ปกครอง 4 หลัก (เว้นว่างให้ระบบสุ่มอัตโนมัติ)</label>
+          <input id="stu-pin" class="input" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="เช่น 4829" />
+        </div>
+        <div class="flex-row justify-between mt-2">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-student">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT USER -->
+  <div id="modal-user" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-user-title">
+    <div class="modal">
+      <div class="card-header">
+        <h3 id="modal-user-title">เพิ่มบัญชีครูใหม่</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="modal-user">ปิด</button>
+      </div>
+      <form id="user-form">
+        <input id="usr-id" type="hidden" value="" />
+        <div class="field mb-1">
+          <label for="usr-username">ชื่อผู้ใช้ (ภาษาอังกฤษพิมพ์เล็ก)</label>
+          <input id="usr-username" class="input" type="text" placeholder="เช่น kru_somchai" required />
+        </div>
+        <div class="field mb-1">
+          <label for="usr-fullname">ชื่อ-สกุล</label>
+          <input id="usr-fullname" class="input" type="text" placeholder="เช่น ครูสมชาย ใจดี" required />
+        </div>
+        <div class="field mb-1">
+          <label for="usr-role">สิทธิ์การใช้งาน</label>
+          <select id="usr-role" class="select">
+            <option value="teacher">ครูผู้สอน (เช็คชื่อ / บันทึกพฤติกรรม / ดูสถิติ)</option>
+            <option value="admin">ผู้ดูแลระบบ (จัดการครู / นักเรียน / รหัส PIN ได้ทั้งหมด)</option>
+          </select>
+        </div>
+        <div class="field mb-1">
+          <label for="usr-password" id="usr-password-label">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label>
+          <input id="usr-password" class="input" type="password" minlength="6" />
+        </div>
+        <div class="flex-row justify-between mt-2">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-user">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกบัญชี</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE OWN PASSWORD -->
+  <div id="modal-password" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-pw-title">
+    <div class="modal">
+      <div class="card-header">
+        <h3 id="modal-pw-title">เปลี่ยนรหัสผ่านส่วนตัว</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="modal-password">ปิด</button>
+      </div>
+      <form id="pw-form">
+        <div class="field mb-1">
+          <label for="pw-current">รหัสผ่านปัจจุบัน</label>
+          <input id="pw-current" class="input" type="password" required />
+        </div>
+        <div class="field mb-1">
+          <label for="pw-new">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+          <input id="pw-new" class="input" type="password" minlength="6" required />
+        </div>
+        <div class="flex-row justify-between mt-2">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-password">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกรหัสผ่านใหม่</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: INSPECT STUDENT 6-POINT GROOMING -->
+  <div id="modal-inspect" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-inspect-title">
+    <div class="modal" style="max-width: 560px;">
+      <div class="card-header">
+        <div>
+          <h3 id="modal-inspect-title" style="margin-bottom:0.1rem;">ตรวจระเบียบ 6 จุด</h3>
+          <p id="inspect-sub" class="muted" style="margin:0;"></p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="modal-inspect">ปิด</button>
+      </div>
+
+      <div id="inspect-activity-banner" class="mb-1"></div>
+
+      <form id="inspect-form">
+        <input id="inspect-student-code" type="hidden" />
+        <p style="font-weight:600; margin:0.5rem 0;">รายการตรวจระเบียบ 6 จุด</p>
+        <div class="check-toggle-grid" id="inspect-checks-grid"></div>
+
+        <div class="field mt-2">
+          <label for="inspect-note">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+          <input id="inspect-note" class="input" type="text" placeholder="เช่น ตัดผมเรียบร้อยแล้ว หรือ นัดตรวจซ่อม" />
+        </div>
+
+        <div class="flex-row mt-2" style="gap: 0.5rem;">
+          <button id="btn-inspect-all-permit" type="button" class="btn btn-primary" style="flex:1;">✅ ผ่านครบ 6 จุด &amp; อนุญาตเข้าสอบ</button>
+          <button id="btn-inspect-save-pending" type="button" class="btn btn-secondary">บันทึก (รอตรวจ)</button>
+          <button id="btn-inspect-deny" type="button" class="btn btn-danger">ไม่อนุญาต</button>
+        </div>
+
+        <div id="inspect-admin-override-bar" class="mt-2 admin-only hidden" style="padding-top:0.75rem; border-top:1px dashed var(--border);">
+          <button id="btn-open-override" type="button" class="btn btn-secondary" style="width:100%; border-color: var(--warning); color: #92400e;">
+            🔓 อนุมัติสิทธิ์สอบกรณีพิเศษ (Admin — ผ่านการชดเชยกิจกรรม)
+          </button>
+        </div>
+
+        <div class="flex-row justify-between mt-2" style="padding-top:0.75rem; border-top:1px solid var(--border);">
+          <button id="btn-inspect-prev" type="button" class="btn btn-secondary btn-sm">◀ คนก่อนหน้า</button>
+          <a id="inspect-card-link" href="./exam-card.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">🪪 เปิดหน้าบัตร QR</a>
+          <button id="btn-inspect-next" type="button" class="btn btn-secondary btn-sm">คนถัดไป ▶</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN SPECIAL OVERRIDE -->
+  <div id="modal-override" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-override-title">
+    <div class="modal">
+      <div class="card-header">
+        <h3 id="modal-override-title">อนุมัติสิทธิ์สอบกรณีพิเศษ (Admin)</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="modal-override">ปิด</button>
+      </div>
+      <p id="override-student-label" class="muted" style="margin-top:0;"></p>
+      <form id="override-form">
+        <input id="override-student-code" type="hidden" />
+        <div class="field mb-1">
+          <label for="override-reason">เหตุผลการอนุมัติกรณีพิเศษ (บังคับระบุ)</label>
+          <textarea id="override-reason" class="textarea" rows="3" placeholder="เช่น ผ่านการทำกิจกรรมจิตอาสาชดเชยครบตามเกณฑ์โรงเรียนแล้ว" required></textarea>
+        </div>
+        <div class="flex-row justify-between mt-2">
+          <button id="btn-override-revoke" type="button" class="btn btn-danger btn-sm hidden">ยกเลิกการอนุมัติพิเศษ</button>
+          <div class="flex-row">
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-override">ปิด</button>
+            <button type="submit" class="btn btn-primary">ยืนยันอนุมัติสิทธิ์สอบ</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN EXAM SETTINGS -->
+  <div id="modal-exam-settings" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-exam-settings-title">
+    <div class="modal">
+      <div class="card-header">
+        <h3 id="modal-exam-settings-title">ตั้งค่าวาระการสอบ &amp; เกณฑ์สิทธิ์สอบ</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="modal-exam-settings">ปิด</button>
+      </div>
+      <form id="exam-settings-form">
+        <div class="field mb-1">
+          <label for="cfg-exam-title">ชื่องานสอบ / ภาคเรียน</label>
+          <input id="cfg-exam-title" class="input" type="text" required />
+        </div>
+        <div class="field mb-1">
+          <label for="cfg-min-pct">เกณฑ์เข้าร่วมกิจกรรมขั้นต่ำ (%) — เริ่มต้น 60%</label>
+          <input id="cfg-min-pct" class="input" type="number" step="0.5" min="0" max="100" required />
+          <span class="muted" style="font-size:0.8rem;">คำนวณจาก 100% − (ไม่เข้าร่วม ÷ ทั้งหมด) ถ้าต่ำกว่าเกณฑ์นี้จะเด้ง Popup ไม่มีสิทธิ์สอบ</span>
+        </div>
+        <div class="grid grid-2">
+          <div class="field mb-1">
+            <label for="cfg-start-date">เริ่มนับตั้งแต่วันที่ (เว้นว่าง = ทั้งหมด)</label>
+            <input id="cfg-start-date" class="input" type="date" />
+          </div>
+          <div class="field mb-1">
+            <label for="cfg-end-date">สิ้นสุดวันที่ (เว้นว่าง = ปัจจุบัน)</label>
+            <input id="cfg-end-date" class="input" type="date" />
+          </div>
+        </div>
+        <div class="field mb-1">
+          <label for="cfg-activity">กรองประเภทกิจกรรม</label>
+          <select id="cfg-activity" class="select">
+            <option value="">ทุกกิจกรรมรวมกัน</option>
+            <option value="กิจกรรมหน้าเสาธง">เฉพาะกิจกรรมหน้าเสาธง</option>
+            <option value="กิจกรรมลงพื้นที่รับผิดชอบ">เฉพาะกิจกรรมลงพื้นที่รับผิดชอบ</option>
+          </select>
+        </div>
+        <div class="flex-row justify-between mt-2">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-exam-settings">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกการตั้งค่า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN REMEDIATE / CLEAR (บำเพ็ญประโยชน์) -->
+  <div id="modal-remediate" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-remediate-title">
+    <div class="modal">
+      <div class="card-header">
+        <h3 id="modal-remediate-title">บันทึกการแก้ไข / บำเพ็ญประโยชน์</h3>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="modal-remediate">ปิด</button>
+      </div>
+      <p id="remediate-item-desc" class="muted" style="margin-top:0;"></p>
+      <form id="remediate-form">
+        <input id="remediate-type" type="hidden" />
+        <input id="remediate-id" type="hidden" />
+        <div class="field mb-1">
+          <label for="remediate-note">รายละเอียดการบำเพ็ญประโยชน์ / การแก้ไข</label>
+          <input id="remediate-note" class="input" type="text" value="บำเพ็ญประโยชน์ชดเชยเรียบร้อยแล้ว" required />
+        </div>
+        <div class="flex-row justify-between mt-2">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-remediate">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">✅ ยืนยันแก้ไขแล้ว</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: POPUP ไม่มีสิทธิ์สอบ (<60%) -->
+  <div id="modal-ineligible" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="ineligible-title">
+    <div class="modal ineligible-modal">
+      <div class="ineligible-icon" aria-hidden="true">⛔</div>
+      <h2 id="ineligible-title" style="color: var(--danger); margin-bottom: 0.25rem;">ไม่มีสิทธิ์สอบ</h2>
+      <p id="ineligible-student-text" style="font-weight: 600; margin: 0;"></p>
+      <div id="ineligible-detail-box" class="ineligible-box"></div>
+      <button type="button" class="btn btn-danger" style="width: 100%;" data-close-modal="modal-ineligible">รับทราบ</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="./config.js"></script>
+  <script type="module" src="./assets/staff.js"></script>
+</body>
+</html>

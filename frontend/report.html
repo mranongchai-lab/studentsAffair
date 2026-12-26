@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตรวจสอบสถิติและพฤติกรรมนักเรียน — โรงเรียนเทพอุดมวิทยา</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎓</div>
+        <div>
+          <p class="brand-title">ตรวจสอบสถิติและพฤติกรรมนักเรียน</p>
+          <p class="brand-sub">โรงเรียนเทพอุดมวิทยา (สพม.สุรินทร์) • ปีการศึกษา 2569</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a href="./index.html" class="btn btn-outline-light btn-sm">สำหรับครู / Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <!-- SEARCH CARD -->
+    <section class="card no-print">
+      <h1 style="font-size: 1.25rem;">ค้นหาข้อมูลนักเรียน (สำหรับผู้ปกครองและนักเรียน)</h1>
+      <p class="muted" style="margin: 0 0 1rem;">
+        กรุณากรอก <strong>เลขประจำตัวนักเรียน</strong> คู่กับ <strong>รหัสยืนยัน 4 หลัก</strong> ที่ได้รับจากครูประจำชั้นเพื่อความปลอดภัยของข้อมูลส่วนบุคคล
+      </p>
+
+      <form id="parent-search-form" class="form-grid">
+        <div class="field">
+          <label for="p-student-code">เลขประจำตัวนักเรียน</label>
+          <input id="p-student-code" class="input" type="text" inputmode="numeric" placeholder="เช่น 2940" required />
+        </div>
+        <div class="field">
+          <label for="p-verify-code">รหัสยืนยัน 4 หลัก</label>
+          <input id="p-verify-code" class="input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="ตัวเลข 4 หลัก" required />
+        </div>
+        <div>
+          <button id="p-submit-btn" type="submit" class="btn btn-primary" style="width: 100%;">
+            🔍 ค้นหาข้อมูล
+          </button>
+        </div>
+      </form>
+      <p id="p-error" class="hidden" style="color: var(--danger); font-size: 0.9rem; margin: 0.75rem 0 0;"></p>
+    </section>
+
+    <!-- RESULT SECTION -->
+    <section id="result-section" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="res-student-name" style="margin-bottom: 0.15rem;"></h2>
+            <p id="res-student-meta" class="muted" style="margin: 0;"></p>
+          </div>
+          <div class="flex-row no-print">
+            <button id="btn-print-report" type="button" class="btn btn-secondary btn-sm">🖨️ พิมพ์รายงาน</button>
+          </div>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="kpi-card kpi-green" style="box-shadow:none;">
+            <div class="kpi-label">เข้าร่วม</div>
+            <div class="kpi-value" id="res-present">0</div>
+          </div>
+          <div class="kpi-card kpi-red" style="box-shadow:none;">
+            <div class="kpi-label">ไม่เข้าร่วม</div>
+            <div class="kpi-value" id="res-absent">0</div>
+            <div class="kpi-sub" id="res-absent-pct">ร้อยละ 0%</div>
+          </div>
+          <div class="kpi-card kpi-amber" style="box-shadow:none;">
+            <div class="kpi-label">ลาป่วย</div>
+            <div class="kpi-value" id="res-sick">0</div>
+          </div>
+          <div class="kpi-card kpi-blue" style="box-shadow:none;">
+            <div class="kpi-label">ลากิจ</div>
+            <div class="kpi-value" id="res-personal">0</div>
+          </div>
+        </div>
+
+        <div id="res-behavior-banner" class="score-banner good mt-2">
+          <div>
+            <div style="font-weight: 600; font-size: 1rem;">คะแนนพฤติกรรมสะสม</div>
+            <div id="res-behavior-desc" style="font-size: 0.88rem; opacity: 0.92;">เยี่ยมมาก! ไม่มีประวัติถูกหักคะแนน</div>
+          </div>
+          <div id="res-behavior-points" class="score-banner-value">0</div>
+        </div>
+
+        <!-- EXAM PERMISSION STATUS CARD -->
+        <div id="res-exam-card" class="hidden" style="border: 1px solid var(--border); border-radius: 12px; padding: 1rem; background: #f8fafc;">
+          <div class="flex-row justify-between mb-1">
+            <div>
+              <div style="font-weight: 700;" id="res-exam-title">สิทธิ์เข้าห้องสอบและผลตรวจระเบียบ 6 จุด</div>
+              <div id="res-exam-sub" class="muted" style="font-size: 0.85rem;"></div>
+            </div>
+            <div class="flex-row">
+              <span id="res-exam-badge"></span>
+              <a id="res-exam-card-link" href="./exam-card.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm no-print">🪪 เปิดบัตร QR</a>
+            </div>
+          </div>
+          <div id="res-exam-checks" class="mt-1"></div>
+          <div id="res-exam-override" class="hidden mt-1" style="font-size: 0.84rem; color: #92400e;"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>ประวัติการเช็คชื่อ</h3>
+            <select id="res-activity-filter" class="select no-print" aria-label="กรองตามกิจกรรม" style="width: auto; font-size: 0.85rem; padding: 0.35rem 0.6rem;">
+              <option value="">ทุกกิจกรรม</option>
+            </select>
+          </div>
+          <div class="table-wrap table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่ / กิจกรรม</th>
+                  <th class="text-center">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="res-att-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>ประวัติพฤติกรรม</h3>
+          </div>
+          <div class="table-wrap table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>รายการ</th>
+                  <th class="text-right">คะแนน</th>
+                </tr>
+              </thead>
+              <tbody id="res-beh-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- POPUP: ไม่มีสิทธิ์สอบ (<60%) -->
+  <div id="modal-ineligible" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="ineligible-title">
+    <div class="modal ineligible-modal">
+      <div class="ineligible-icon" aria-hidden="true">⛔</div>
+      <h2 id="ineligible-title" style="color: var(--danger); margin-bottom: 0.25rem;">ไม่มีสิทธิ์สอบ</h2>
+      <p id="ineligible-student-text" style="font-weight: 600; margin: 0;"></p>
+      <div id="ineligible-detail-box" class="ineligible-box"></div>
+      <button id="btn-close-ineligible" type="button" class="btn btn-danger" style="width: 100%;">รับทราบ</button>
+    </div>
+  </div>
+
+  <footer class="footer no-print">
+    กลุ่มงานกิจการนักเรียน โรงเรียนเทพอุดมวิทยา (สพม.สุรินทร์) • หากลืมรหัสยืนยัน 4 หลัก กรุณาติดต่อครูประจำชั้น
+  </footer>
+
+  <script src="./config.js"></script>
+  <script type="module" src="./assets/report.js"></script>
+</body>
+</html>
