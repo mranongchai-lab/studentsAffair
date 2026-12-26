@@ -162,9 +162,9 @@ function renderAttendanceTable() {
     .map(
       (s, idx) => `
     <tr>
-      <td class="nowrap"><strong>${escapeHtml(s.student_code)}</strong></td>
-      <td>${escapeHtml(s.full_name)}</td>
-      <td>
+      <td class="nowrap" data-label="เลขประจำตัว"><strong>${escapeHtml(s.student_code)}</strong></td>
+      <td data-label="ชื่อ-สกุล"><strong>${escapeHtml(s.full_name)}</strong></td>
+      <td class="cell-block" data-label="">
         <div class="att-group" role="group" aria-label="สถานะของ ${escapeHtml(s.full_name)}">
           ${pills
             .map(
@@ -345,7 +345,7 @@ function renderBehaviorTimelineRows() {
           }
 
           const adminCell = isAdmin
-            ? `<td class="text-center nowrap">
+            ? `<td class="text-center nowrap cell-actions" data-label="จัดการ">
                 ${
                   !item.is_resolved
                     ? `<button type="button" class="btn btn-primary btn-sm btn-remediate-item"
@@ -362,17 +362,19 @@ function renderBehaviorTimelineRows() {
 
           return `
             <tr style="${item.is_resolved ? "background:#f0fdf4;" : ""}">
-              <td class="nowrap">${formatThaiDate(item.record_date)}</td>
-              <td class="nowrap">${typeBadge}</td>
-              <td class="nowrap">${escapeHtml(item.class_name)}</td>
-              <td class="nowrap"><strong>${escapeHtml(item.student_code)}</strong></td>
-              <td>${escapeHtml(item.full_name)}</td>
-              <td>
-                ${escapeHtml(item.title)}
-                ${item.note ? `<div class="muted" style="font-size:0.8rem;">หมายเหตุ: ${escapeHtml(item.note)}</div>` : ""}
-                ${item.is_resolved && item.resolved_note ? `<div style="font-size:0.8rem; color:#166534;">✅ ${escapeHtml(item.resolved_note)}</div>` : ""}
+              <td class="nowrap" data-label="วันที่">${formatThaiDate(item.record_date)}</td>
+              <td class="nowrap" data-label="ประเภท">${typeBadge}</td>
+              <td class="nowrap" data-label="ห้อง">${escapeHtml(item.class_name)}</td>
+              <td class="nowrap" data-label="เลขประจำตัว"><strong>${escapeHtml(item.student_code)}</strong></td>
+              <td data-label="ชื่อ-สกุล">${escapeHtml(item.full_name)}</td>
+              <td data-label="รายละเอียด">
+                <div>
+                  ${escapeHtml(item.title)}
+                  ${item.note ? `<div class="muted" style="font-size:0.8rem;">หมายเหตุ: ${escapeHtml(item.note)}</div>` : ""}
+                  ${item.is_resolved && item.resolved_note ? `<div style="font-size:0.8rem; color:#166534;">✅ ${escapeHtml(item.resolved_note)}</div>` : ""}
+                </div>
               </td>
-              <td class="text-right nowrap">${scoreCol}</td>
+              <td class="text-right nowrap" data-label="คะแนน / สถานะ">${scoreCol}</td>
               ${adminCell}
             </tr>`;
         })
@@ -695,11 +697,11 @@ async function loadDailyReport() {
           .map(
             (r) => `
           <tr>
-            <td class="nowrap">${escapeHtml(r.class_name)}</td>
-            <td class="nowrap">${escapeHtml(r.student_code)}</td>
-            <td>${escapeHtml(r.full_name)}</td>
-            <td>${escapeHtml(r.activity)}</td>
-            <td>${statusBadge(r.status)}</td>
+            <td class="nowrap" data-label="ห้อง">${escapeHtml(r.class_name)}</td>
+            <td class="nowrap" data-label="เลขประจำตัว"><strong>${escapeHtml(r.student_code)}</strong></td>
+            <td data-label="ชื่อ-สกุล">${escapeHtml(r.full_name)}</td>
+            <td data-label="กิจกรรม">${escapeHtml(r.activity)}</td>
+            <td data-label="สถานะ">${statusBadge(r.status)}</td>
           </tr>`
           )
           .join("")
@@ -782,20 +784,22 @@ async function loadExamPermissions() {
           .map(
             (r, idx) => `
           <tr>
-            <td class="nowrap">${escapeHtml(r.class_name)}</td>
-            <td class="nowrap"><strong>${escapeHtml(r.student_code)}</strong></td>
-            <td>
-              ${escapeHtml(r.full_name)}
-              ${r.override_approved ? `<div class="muted" style="font-size:0.78rem;color:#92400e;">🔓 อนุมัติพิเศษ: ${escapeHtml(r.override_reason || "")}</div>` : ""}
+            <td class="nowrap" data-label="ห้อง">${escapeHtml(r.class_name)}</td>
+            <td class="nowrap" data-label="เลขประจำตัว"><strong>${escapeHtml(r.student_code)}</strong></td>
+            <td data-label="ชื่อ-สกุล">
+              <div>
+                <strong>${escapeHtml(r.full_name)}</strong>
+                ${r.override_approved ? `<div class="muted" style="font-size:0.78rem;color:#92400e;">🔓 อนุมัติพิเศษ: ${escapeHtml(r.override_reason || "")}</div>` : ""}
+              </div>
             </td>
-            <td class="text-right nowrap">
+            <td class="text-right nowrap" data-label="% เข้าร่วม">
               <span class="badge ${Number(r.participation_percent) >= Number(r.min_participation_percent) ? "badge-green" : r.override_approved ? "badge-amber" : "badge-red"}">
                 ${Number(r.participation_percent).toFixed(1)}%
               </span>
             </td>
-            <td>${renderChecksBadges(r.checks)}</td>
-            <td class="nowrap">${examStatusBadge(r.effective_status)}</td>
-            <td class="text-center nowrap">
+            <td data-label="ผลตรวจ 6 จุด">${renderChecksBadges(r.checks)}</td>
+            <td class="nowrap" data-label="สถานะเข้าสอบ">${examStatusBadge(r.effective_status)}</td>
+            <td class="text-center nowrap cell-actions" data-label="จัดการ">
               <button type="button" class="btn btn-primary btn-sm btn-inspect-open" data-idx="${idx}">ตรวจระเบียบ</button>
               <a href="${examCardUrl(r.student_code)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">บัตร QR</a>
             </td>
@@ -1105,12 +1109,12 @@ async function loadStudentsAdmin() {
           .map(
             (s) => `
           <tr>
-            <td class="nowrap">${escapeHtml(s.class_name)}</td>
-            <td class="nowrap"><strong>${escapeHtml(s.student_code)}</strong></td>
-            <td>${escapeHtml(s.full_name)}</td>
-            <td class="nowrap"><span class="pin-code">${escapeHtml(s.verify_code || "----")}</span></td>
-            <td><span class="badge ${s.is_active ? "badge-green" : "badge-gray"}">${s.is_active ? "กำลังศึกษา" : "ปิดใช้งาน"}</span></td>
-            <td class="text-center nowrap">
+            <td class="nowrap" data-label="ห้อง">${escapeHtml(s.class_name)}</td>
+            <td class="nowrap" data-label="เลขประจำตัว"><strong>${escapeHtml(s.student_code)}</strong></td>
+            <td data-label="ชื่อ-สกุล"><strong>${escapeHtml(s.full_name)}</strong></td>
+            <td class="nowrap" data-label="รหัสยืนยัน 4 หลัก"><span class="pin-code">${escapeHtml(s.verify_code || "----")}</span></td>
+            <td data-label="สถานะ"><span class="badge ${s.is_active ? "badge-green" : "badge-gray"}">${s.is_active ? "กำลังศึกษา" : "ปิดใช้งาน"}</span></td>
+            <td class="text-center nowrap cell-actions" data-label="จัดการ">
               <button type="button" class="btn btn-secondary btn-sm btn-edit-stu" data-code="${escapeHtml(s.student_code)}">แก้ไข</button>
               <button type="button" class="btn btn-secondary btn-sm btn-reset-pin" data-code="${escapeHtml(s.student_code)}">สุ่ม PIN</button>
               <button type="button" class="btn btn-secondary btn-sm btn-toggle-stu" data-code="${escapeHtml(s.student_code)}" data-active="${s.is_active}">${s.is_active ? "ปิด" : "เปิด"}</button>
@@ -1341,11 +1345,11 @@ async function loadUsersAdmin() {
       .map(
         (u) => `
       <tr>
-        <td class="nowrap"><strong>${escapeHtml(u.username)}</strong></td>
-        <td>${escapeHtml(u.full_name)}</td>
-        <td><span class="badge ${u.role === "admin" ? "badge-blue" : "badge-green"}">${u.role === "admin" ? "Admin" : "ครูผู้สอน"}</span></td>
-        <td><span class="badge ${u.is_active ? "badge-green" : "badge-gray"}">${u.is_active ? "ใช้งานอยู่" : "ระงับ"}</span></td>
-        <td class="text-center nowrap">
+        <td class="nowrap" data-label="ชื่อผู้ใช้"><strong>${escapeHtml(u.username)}</strong></td>
+        <td data-label="ชื่อ-สกุล">${escapeHtml(u.full_name)}</td>
+        <td data-label="สิทธิ์"><span class="badge ${u.role === "admin" ? "badge-blue" : "badge-green"}">${u.role === "admin" ? "Admin" : "ครูผู้สอน"}</span></td>
+        <td data-label="สถานะ"><span class="badge ${u.is_active ? "badge-green" : "badge-gray"}">${u.is_active ? "ใช้งานอยู่" : "ระงับ"}</span></td>
+        <td class="text-center nowrap cell-actions" data-label="จัดการ">
           <button type="button" class="btn btn-secondary btn-sm btn-edit-usr" data-id="${u.id}">แก้ไข / รีเซ็ตรหัส</button>
           ${
             u.id !== state.user?.id
