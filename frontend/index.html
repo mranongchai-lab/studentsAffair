@@ -506,10 +506,11 @@
 
       <!-- TAB 6: ADMIN - STUDENTS & 4-DIGIT PINS -->
       <section id="tab-students" class="tab-panel hidden admin-only">
-        <div class="card">
+        <div id="stu-view-list" class="card no-print">
           <div class="card-header">
             <h2>จัดการทะเบียนนักเรียน &amp; รหัสยืนยันผู้ปกครอง (4 หลัก)</h2>
             <div class="flex-row">
+              <button id="btn-open-print-pins" type="button" class="btn btn-secondary btn-sm">🖨️ พิมพ์บัตรรหัสผู้ปกครอง (A4)</button>
               <button id="btn-export-pins" type="button" class="btn btn-secondary btn-sm">📥 ส่งออก Excel รหัส 4 หลัก</button>
               <button id="btn-open-add-student" type="button" class="btn btn-primary btn-sm">+ เพิ่มนักเรียนใหม่</button>
             </div>
@@ -539,6 +540,38 @@
               <tbody id="stu-tbody"></tbody>
             </table>
           </div>
+        </div>
+
+        <!-- SUBVIEW: PRINT A4 STUDENT PIN CUT-OUT CARDS -->
+        <div id="stu-view-print" class="card hidden">
+          <div class="card-header no-print">
+            <div>
+              <h2 style="margin-bottom:0.15rem;">พิมพ์บัตรแจ้งรหัสผู้ปกครอง (ขนาด A4 สำหรับตัดแจกนักเรียน)</h2>
+              <p class="muted" style="margin:0; font-size:0.85rem;">กด "สั่งพิมพ์ / บันทึกเป็น PDF" แล้วเลือกปลายทางเป็น <strong>Save as PDF</strong> (กระดาษ A4 แนวตั้ง) • ถ้าเลือกทุกห้องจะขึ้นหน้าใหม่แยกห้องให้อัตโนมัติ</p>
+            </div>
+            <div class="flex-row">
+              <button id="btn-back-stu-list" type="button" class="btn btn-secondary btn-sm">← กลับหน้ารายชื่อ</button>
+            </div>
+          </div>
+
+          <div class="form-grid mb-1 no-print">
+            <div class="field">
+              <label for="stu-print-class">เลือกห้องเรียนที่ต้องการพิมพ์</label>
+              <select id="stu-print-class" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="stu-print-layout">จำนวนบัตรต่อหน้า A4</label>
+              <select id="stu-print-layout" class="select">
+                <option value="8">8 ใบ / หน้า A4 (2×4 — ประหยัดกระดาษ)</option>
+                <option value="6">6 ใบ / หน้า A4 (2×3 — ตัวอักษรใหญ่ขึ้น)</option>
+              </select>
+            </div>
+            <div class="flex-row">
+              <button id="btn-print-pins-a4" type="button" class="btn btn-primary" style="width:100%;">🖨️ สั่งพิมพ์ / บันทึกเป็น PDF (A4)</button>
+            </div>
+          </div>
+
+          <div id="stu-pin-a4-container" class="mt-2"></div>
         </div>
       </section>
 
