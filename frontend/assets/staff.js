@@ -51,6 +51,7 @@ function populateClassSelects() {
   $("beh-filter-class").innerHTML = optsAll;
   $("stats-class").innerHTML = optsAll;
   $("stu-filter-class").innerHTML = optsAll;
+  $("stu-print-class").innerHTML = optsAll;
   $("exam-filter-class").innerHTML = optsAll;
   $("exam-print-class").innerHTML = optsAll;
   $("class-datalist").innerHTML = opts;
@@ -1227,6 +1228,105 @@ $("btn-export-pins").addEventListener("click", async () => {
     showToast(err.message, "error");
   }
 });
+
+/* Subview: Print A4 Student PIN Cut-out Cards by Classroom */
+function reportPortalUrl(studentCode) {
+  const url = new URL("./report.html", window.location.href);
+  url.searchParams.set("code", studentCode);
+  return url.toString();
+}
+
+async function renderStudentPinA4Cards() {
+  const cls = $("stu-print-class").value;
+  const layout = $("stu-print-layout").value || "8";
+  const container = $("stu-pin-a4-container");
+  container.innerHTML = `<div class="empty-state">กำลังสร้างบัตรรหัสผู้ปกครอง (A4)...</div>`;
+
+  try {
+    const params = new URLSearchParams({ include_inactive: "false" });
+    if (cls) params.set("class_name", cls);
+    const data = await apiFetch(`/api/students?${params.toString()}`);
+    const list = data.students || [];
+
+    if (!list.length) {
+      container.innerHTML = `<div class="empty-state">ไม่พบรายชื่อนักเรียนที่กำลังศึกษาในห้องนี้</div>`;
+      return;
+    }
+
+    // Group students by classroom so printing "ทุกห้องเรียน" cleanly page-breaks per class
+    const grouped = new Map();
+    list.forEach((s) => {
+      if (!grouped.has(s.class_name)) grouped.set(s.class_name, []);
+      grouped.get(s.class_name).push(s);
+    });
+
+    const layoutCls = layout === "6" ? "layout-6" : "layout-8";
+    const sectionsHtml = [];
+    grouped.forEach((stuList, className) => {
+      const cardsHtml = stuList
+        .map((s) => {
+          const qrSrc = buildQrDataUrl(reportPortalUrl(s.student_code));
+          return `
+            <div class="pin-cut-card">
+              <div>
+                <div class="pin-card-school">โรงเรียนเทพอุดมวิทยา • งานกิจการนักเรียน</div>
+                <div class="pin-card-name">${escapeHtml(s.full_name)}</div>
+                <div class="pin-card-class">ชั้น ${escapeHtml(s.class_name)} • บัตรแจ้งรหัสตรวจสอบสถิติผู้ปกครอง</div>
+                <div class="pin-card-creds">
+                  <div class="pin-cred-box">
+                    <div class="pin-cred-label">เลขประจำตัว</div>
+                    <div class="pin-cred-val">${escapeHtml(s.student_code)}</div>
+                  </div>
+                  <div class="pin-cred-box pin-highlight">
+                    <div class="pin-cred-label">รหัสยืนยัน 4 หลัก</div>
+                    <div class="pin-cred-val">${escapeHtml(s.verify_code || "----")}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="pin-card-qr">
+                ${qrSrc ? `<img src="${qrSrc}" alt="QR ตรวจสอบสถิติ ${escapeHtml(s.student_code)}" />` : ""}
+                <span>สแกนตรวจสถิติ<br/>และสิทธิ์เข้าสอบ</span>
+              </div>
+              <div class="pin-card-foot">
+                <span>✂️ ตัดตามเส้นประ • โปรดเก็บรหัส 4 หลักเป็นความลับ</span>
+                <span>ปีการศึกษา 2569</span>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      sectionsHtml.push(`
+        <div class="pin-class-section">
+          <div class="pin-class-heading">
+            <span>บัตรแจ้งรหัสผู้ปกครอง — ชั้น ${escapeHtml(className)}</span>
+            <span style="font-size:0.84rem; font-weight:500;">จำนวน ${stuList.length} คน</span>
+          </div>
+          <div class="pin-a4-grid ${layoutCls}">${cardsHtml}</div>
+        </div>`);
+    });
+
+    container.innerHTML = sectionsHtml.join("");
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`;
+    showToast(err.message, "error");
+  }
+}
+
+$("btn-open-print-pins").addEventListener("click", () => {
+  $("stu-print-class").value = $("stu-filter-class").value || "";
+  $("stu-view-list").classList.add("hidden");
+  $("stu-view-print").classList.remove("hidden");
+  renderStudentPinA4Cards();
+});
+
+$("btn-back-stu-list").addEventListener("click", () => {
+  $("stu-view-print").classList.add("hidden");
+  $("stu-view-list").classList.remove("hidden");
+});
+
+$("stu-print-class").addEventListener("change", renderStudentPinA4Cards);
+$("stu-print-layout").addEventListener("change", renderStudentPinA4Cards);
+$("btn-print-pins-a4").addEventListener("click", () => window.print());
 
 /* ============================================================================
    7. ADMIN — USERS / TEACHERS MANAGEMENT

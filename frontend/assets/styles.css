@@ -742,6 +742,147 @@ tbody tr:hover {
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
 
+/* A4 Printable Student PIN Cut-out Cards */
+.pin-class-section {
+  margin-bottom: 1.5rem;
+}
+
+.pin-class-heading {
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin: 0 0 0.65rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--primary-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pin-a4-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.pin-cut-card {
+  border: 1.5px dashed #64748b;
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  background: #fff;
+  display: grid;
+  grid-template-columns: 1fr 94px;
+  gap: 0.6rem;
+  align-items: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.pin-a4-grid.layout-6 .pin-cut-card {
+  padding: 1rem 1rem;
+  grid-template-columns: 1fr 112px;
+}
+
+.pin-card-school {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  letter-spacing: 0.01em;
+}
+
+.pin-card-name {
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0.15rem 0 0.05rem;
+  line-height: 1.25;
+}
+
+.pin-card-class {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
+}
+
+.pin-card-creds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.pin-cred-box {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 0.3rem 0.45rem;
+  background: #f8fafc;
+}
+
+.pin-cred-box.pin-highlight {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.pin-cred-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  line-height: 1.1;
+}
+
+.pin-cred-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 0.08em;
+}
+
+.pin-cred-box.pin-highlight .pin-cred-val {
+  color: var(--primary-dark);
+  letter-spacing: 0.16em;
+}
+
+.pin-card-qr {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.pin-card-qr img {
+  width: 84px;
+  height: 84px;
+  image-rendering: pixelated;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 2px;
+  background: #fff;
+}
+
+.pin-a4-grid.layout-6 .pin-card-qr img {
+  width: 102px;
+  height: 102px;
+}
+
+.pin-card-qr span {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  line-height: 1.15;
+}
+
+.pin-card-foot {
+  grid-column: 1 / -1;
+  font-size: 0.67rem;
+  color: #64748b;
+  border-top: 1px dotted #cbd5e1;
+  padding-top: 0.25rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 900px) {
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -751,7 +892,8 @@ tbody tr:hover {
 @media (max-width: 640px) {
   .grid-2,
   .grid-3,
-  .a4-grid { grid-template-columns: 1fr; }
+  .a4-grid,
+  .pin-a4-grid { grid-template-columns: 1fr; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .check-toggle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card { padding: 1rem; }
@@ -762,15 +904,25 @@ tbody tr:hover {
   .kpi-value { font-size: 1.45rem; }
 }
 
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
 @media print {
   .no-print,
   .topbar,
   .nav-tabs,
+  .footer,
   .toast-container {
     display: none !important;
   }
   body { background: #fff; }
-  .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+  .container { max-width: none; padding: 0; margin: 0; }
+  .card { box-shadow: none; border: none; padding: 0; margin: 0; }
   .table-scroll { max-height: none !important; overflow: visible !important; }
-  .a4-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 0.75rem; }
+  .a4-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 0.65rem; }
+  .pin-a4-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 6mm; }
+  .pin-class-section { break-after: page; page-break-after: always; margin-bottom: 0; }
+  .pin-class-section:last-child { break-after: auto; page-break-after: auto; }
 }

@@ -15,6 +15,13 @@ $("btn-close-ineligible").addEventListener("click", () => {
   $("modal-ineligible").classList.remove("open");
 });
 
+// Auto-fill student code when scanned from the printed parent PIN card (?code=2940)
+const presetCode = new URLSearchParams(window.location.search).get("code");
+if (presetCode) {
+  $("p-student-code").value = presetCode.trim();
+  $("p-verify-code").focus();
+}
+
 function renderAttendanceRows(filterActivity = "") {
   const rows = filterActivity
     ? allAttendance.filter((r) => r.activity === filterActivity)
