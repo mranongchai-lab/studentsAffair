@@ -309,15 +309,22 @@ a:hover {
 /* Forms & Inputs */
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   gap: 0.85rem;
   align-items: end;
+}
+
+.form-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .field {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .field label {
@@ -329,15 +336,49 @@ a:hover {
 .input,
 .select,
 .textarea {
+  display: block;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   font-family: inherit;
   font-size: 0.95rem;
+  line-height: 1.4;
   padding: 0.58rem 0.78rem;
   border: 1px solid #cbd5e1;
   border-radius: var(--radius-sm);
   background: #fff;
   color: var(--text);
+  box-sizing: border-box;
   transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input,
+.select {
+  height: 44px;
+}
+
+/* Fix iOS Safari / LINE WKWebView <input type="date"> overflowing grid tracks */
+input[type="date"].input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  text-align: left;
+  background-color: #fff;
+}
+
+input[type="date"].input::-webkit-date-and-time-value {
+  text-align: left;
+  min-width: 0;
+}
+
+.select {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .input:focus,
