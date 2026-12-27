@@ -778,6 +778,7 @@ async function loadExamPermissions() {
     $("exam-kpi-blocked").textContent = (s.ineligible ?? 0) + (s.denied ?? 0);
     $("exam-kpi-override-sub").textContent = s.override_count ? `อนุมัติกรณีพิเศษแล้ว ${s.override_count} คน` : "ไม่ถึงเกณฑ์ 60%";
 
+    const isAdmin = state.user?.role === "admin";
     examRowsCache = data.rows || [];
     $("exam-tbody").innerHTML = examRowsCache.length
       ? examRowsCache
@@ -800,7 +801,7 @@ async function loadExamPermissions() {
             <td data-label="ผลตรวจ 6 จุด">${renderChecksBadges(r.checks)}</td>
             <td class="nowrap" data-label="สถานะเข้าสอบ">${examStatusBadge(r.effective_status)}</td>
             <td class="text-center nowrap cell-actions" data-label="จัดการ">
-              <button type="button" class="btn btn-primary btn-sm btn-inspect-open" data-idx="${idx}">ตรวจระเบียบ</button>
+              ${isAdmin ? `<button type="button" class="btn btn-primary btn-sm btn-inspect-open" data-idx="${idx}">ตรวจระเบียบ</button>` : ""}
               <a href="${examCardUrl(r.student_code)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">บัตร QR</a>
             </td>
           </tr>`
@@ -929,6 +930,10 @@ $("btn-inspect-next").addEventListener("click", () => {
 $("exam-tbody").addEventListener("click", (e) => {
   const btn = e.target.closest(".btn-inspect-open");
   if (!btn) return;
+  if (state.user?.role !== "admin") {
+    showToast("เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่บันทึกผลตรวจอนุญาตเข้าสอบได้", "error");
+    return;
+  }
   renderInspectModal(Number(btn.dataset.idx), true);
 });
 

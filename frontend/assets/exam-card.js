@@ -86,15 +86,19 @@ function renderCard(card, triggerPopup = true) {
 }
 
 function renderStaffControls(card) {
-  if (!staffUser) {
+  if (!staffUser || staffUser.role !== "admin") {
     $("staff-inspect-box").classList.add("hidden");
-    $("guest-login-box").classList.remove("hidden");
+    const guestBox = $("guest-login-box");
+    guestBox.classList.remove("hidden");
+    if (staffUser && staffUser.role !== "admin") {
+      guestBox.innerHTML = `<p class="muted" style="margin:0;">เข้าสู่ระบบในสิทธิ์ <strong>${escapeHtml(staffUser.full_name)} (ครู)</strong> — ดูข้อมูลได้อย่างเดียว (เฉพาะผู้ดูแลระบบ Admin เท่านั้นที่บันทึกการตรวจอนุญาตเข้าสอบได้)</p>`;
+    }
     return;
   }
 
   $("guest-login-box").classList.add("hidden");
   $("staff-inspect-box").classList.remove("hidden");
-  $("staff-user-label").textContent = `ผู้ใช้งาน: ${staffUser.full_name} (${staffUser.role === "admin" ? "Admin" : "ครู"})`;
+  $("staff-user-label").textContent = `ผู้ใช้งาน: ${staffUser.full_name} (Admin)`;
 
   const c = card.checks || {};
   $("card-staff-checks").innerHTML = GROOMING_POINTS.map((p) => {
@@ -109,13 +113,9 @@ function renderStaffControls(card) {
   $("card-staff-note").value = card.note || "";
   $("btn-card-permit").disabled = !card.is_activity_eligible;
 
-  if (staffUser.role === "admin") {
-    $("card-admin-override").classList.remove("hidden");
-    $("card-override-reason").value = card.override_reason || "";
-    $("btn-card-override-revoke").classList.toggle("hidden", !card.override_approved);
-  } else {
-    $("card-admin-override").classList.add("hidden");
-  }
+  $("card-admin-override").classList.remove("hidden");
+  $("card-override-reason").value = card.override_reason || "";
+  $("btn-card-override-revoke").classList.toggle("hidden", !card.override_approved);
 }
 
 $("card-staff-checks").addEventListener("change", (e) => {
