@@ -15,13 +15,6 @@ $("btn-close-ineligible").addEventListener("click", () => {
   $("modal-ineligible").classList.remove("open");
 });
 
-// Auto-fill student code when scanned from the printed parent PIN card (?code=2940)
-const presetCode = new URLSearchParams(window.location.search).get("code");
-if (presetCode) {
-  $("p-student-code").value = presetCode.trim();
-  $("p-verify-code").focus();
-}
-
 function renderAttendanceRows(filterActivity = "") {
   const rows = filterActivity
     ? allAttendance.filter((r) => r.activity === filterActivity)
@@ -49,8 +42,7 @@ $("res-activity-filter").addEventListener("change", (e) => {
 
 $("btn-print-report").addEventListener("click", () => window.print());
 
-$("parent-search-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
+async function runParentSearch(studentCode, verifyCode) {
   const errEl = $("p-error");
   const btn = $("p-submit-btn");
   errEl.classList.add("hidden");
@@ -62,8 +54,8 @@ $("parent-search-form").addEventListener("submit", async (e) => {
       method: "POST",
       noAuth: true,
       body: JSON.stringify({
-        student_code: $("p-student-code").value.trim(),
-        verify_code: $("p-verify-code").value.trim(),
+        student_code: studentCode.trim(),
+        verify_code: verifyCode.trim(),
       }),
     });
 
@@ -160,4 +152,26 @@ $("parent-search-form").addEventListener("submit", async (e) => {
     btn.disabled = false;
     btn.textContent = "🔍 ค้นหาข้อมูล";
   }
+}
+
+$("parent-search-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  runParentSearch($("p-student-code").value, $("p-verify-code").value);
 });
+
+// Instant auto-lookup when scanned from the printed A4 parent QR card (?code=2940&pin=XXXX)
+const urlParams = new URLSearchParams(window.location.search);
+const presetCode = (urlParams.get("code") || "").trim();
+const presetPin = (urlParams.get("pin") || "").trim();
+
+if (presetCode) {
+  $("p-student-code").value = presetCode;
+  if (/^[0-9]{4}$/.test(presetPin)) {
+    $("p-verify-code").value = presetPin;
+    // Strip ?code=...&pin=... from the browser URL bar immediately so PIN does not stay in screenshots/history
+    window.history.replaceState({}, "", window.location.pathname);
+    runParentSearch(presetCode, presetPin);
+  } else {
+    $("p-verify-code").focus();
+  }
+}

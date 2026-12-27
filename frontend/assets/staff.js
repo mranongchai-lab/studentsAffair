@@ -1239,9 +1239,10 @@ $("btn-export-pins").addEventListener("click", async () => {
 });
 
 /* Subview: Print A4 Student PIN Cut-out Cards by Classroom */
-function reportPortalUrl(studentCode) {
+function reportPortalUrl(studentCode, verifyCode = "") {
   const url = new URL("./report.html", window.location.href);
   url.searchParams.set("code", studentCode);
+  if (verifyCode) url.searchParams.set("pin", verifyCode);
   return url.toString();
 }
 
@@ -1274,7 +1275,7 @@ async function renderStudentPinA4Cards() {
     grouped.forEach((stuList, className) => {
       const cardsHtml = stuList
         .map((s) => {
-          const qrSrc = buildQrDataUrl(reportPortalUrl(s.student_code));
+          const qrSrc = buildQrDataUrl(reportPortalUrl(s.student_code, s.verify_code || ""));
           return `
             <div class="pin-cut-card">
               <div>
@@ -1297,7 +1298,7 @@ async function renderStudentPinA4Cards() {
                 <span>สแกนตรวจสถิติ<br/>และสิทธิ์เข้าสอบ</span>
               </div>
               <div class="pin-card-foot">
-                <span>✂️ ตัดตามเส้นประ • โปรดเก็บรหัส 4 หลักเป็นความลับ</span>
+                <span>✂️ ตัดตามเส้นประ • โปรดเก็บรักษา QR และรหัส 4 หลักเป็นความลับ</span>
                 <span>ปีการศึกษา 2569</span>
               </div>
             </div>`;
