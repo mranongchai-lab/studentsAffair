@@ -1263,7 +1263,7 @@ async def list_exam_permissions(
 async def save_exam_inspection(
     student_code: str,
     body: ExamInspectionRequest,
-    current_user: dict[str, Any] = Depends(get_current_user),
+    current_user: dict[str, Any] = Depends(require_admin),
     db: SupabaseClient = Depends(get_db),
 ):
     code = student_code.strip()
