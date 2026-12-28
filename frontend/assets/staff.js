@@ -6,6 +6,7 @@ import {
   examCardUrl,
   examStatusBadge,
   formatThaiDate,
+  formatThaiDateLong,
   formatThaiDateTime,
   getToken,
   GROOMING_POINTS,
@@ -628,6 +629,7 @@ async function loadDailyReport() {
   const dt = $("daily-date").value || todayISO();
   const act = $("daily-activity").value;
   const qs = `date=${encodeURIComponent(dt)}${act ? `&activity=${encodeURIComponent(act)}` : ""}`;
+  $("daily-class-heading").textContent = `สรุปแยกตามห้องเรียน (ทั้งหมด) — วันที่ ${formatThaiDateLong(dt)}`;
   $("daily-class-tbody").innerHTML = `<tr><td colspan="9" class="empty-state">กำลังโหลดรายงาน...</td></tr>`;
   try {
     const data = await apiFetch(`/api/reports/daily?${qs}`);
@@ -712,6 +714,8 @@ async function loadDailyReport() {
 }
 
 $("btn-daily-load").addEventListener("click", loadDailyReport);
+$("daily-date").addEventListener("change", loadDailyReport);
+$("daily-activity").addEventListener("change", loadDailyReport);
 $("btn-export-daily").addEventListener("click", async () => {
   const dt = $("daily-date").value || todayISO();
   const act = $("daily-activity").value;

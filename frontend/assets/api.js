@@ -5,6 +5,11 @@ const THAI_MONTHS_SHORT = [
   "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค.",
 ];
 
+const THAI_MONTHS_LONG = [
+  "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+  "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม",
+];
+
 export function formatThaiDate(isoDate) {
   if (!isoDate) return "-";
   const parts = String(isoDate).slice(0, 10).split("-");
@@ -14,6 +19,17 @@ export function formatThaiDate(isoDate) {
   const day = Number(parts[2]);
   if (Number.isNaN(yearBE) || monthIdx < 0 || monthIdx > 11) return isoDate;
   return `${day} ${THAI_MONTHS_SHORT[monthIdx]} ${yearBE}`;
+}
+
+export function formatThaiDateLong(isoDate) {
+  if (!isoDate) return "-";
+  const parts = String(isoDate).slice(0, 10).split("-");
+  if (parts.length !== 3) return isoDate;
+  const yearBE = Number(parts[0]) + 543;
+  const monthIdx = Number(parts[1]) - 1;
+  const day = Number(parts[2]);
+  if (Number.isNaN(yearBE) || monthIdx < 0 || monthIdx > 11) return isoDate;
+  return `${day} ${THAI_MONTHS_LONG[monthIdx]} ${yearBE}`;
 }
 
 export function formatThaiDateTime(isoTimestamp) {
